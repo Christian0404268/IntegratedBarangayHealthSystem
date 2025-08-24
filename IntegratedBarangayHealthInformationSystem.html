@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integrated Barangay Health Information System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginView" class="center-screen">
+  <div class="login-card">
+    <img id="loginLogo" src="logo.png" alt="Logo" class="logo-small">
+    <h2>IBHIS — Login</h2>
+    <h3 class="barangay-title">Barangay Sabang</h3>
+    <form id="loginForm" autocomplete="off">
+        <label>Username</label>
+        <input id="loginUser" required />
+        <label>Password</label>
+        <input id="loginPass" type="password" required />
+        <div class="row gap">
+          <button type="submit" class="btn accent">Login</button>
+          <button type="button" id="loginDemo" class="btn">Demo</button>
+        </div>
+        <p class="muted small">Use <b>admin</b> / <b>admin123</b></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <img id="logoImg" src="logo.png" class="logo-small" alt="logo">
+        <div>
+          <div id="brandTitle">IBHIS</div>
+          <div class="small muted" id="brandSub">Barangay Health System</div>
+        </div>
+      </div>
+      <nav>
+        <button class="side-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="side-btn" data-tab="clients">Clients</button>
+        <button class="side-btn" data-tab="appointments">Appointments</button>
+        <button class="side-btn" data-tab="services">Services</button>
+        <button class="side-btn" data-tab="inventory">Inventory</button>
+        <button class="side-btn" data-tab="users">Users</button>
+        <button class="side-btn" data-tab="reports">Reports</button>
+        <button class="side-btn" data-tab="settings">Settings</button>
+      </nav>
+      <div class="sidebar-foot">
+        <small class="muted">Local app • Offline-ready</small>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="main-header">
+        <div>
+          <h1 id="appTitleHeader">INTEGRATED BARANGAY HEALTH INFORMATION SYSTEM</h1>
+          <div class="muted small" id="appSubtitle">PWDs & Senior Citizens</div>
+        </div>
+        <div class="header-actions">
+          
+          <button id="btnExport" class="btn ghost">Export</button>
+          <label class="btn ghost" for="importFile">Import</label>
+          <input id="importFile" type="file" accept="application/json" class="hidden">
+          <button id="btnLogout" class="btn danger">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-content active">
+          <div class="cards">
+            <div class="card small">
+              <h3>Total Clients</h3>
+              <div id="dashTotalClients" class="big">0</div>
+            </div>
+            <div class="card small">
+              <h3>Appointments Today</h3>
+              <div id="dashApptToday" class="big">0</div>
+            </div>
+            <div class="card small">
+              <h3>Low Stock</h3>
+              <div id="dashLowStock" class="big">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIENTS -->
+        <section id="clients" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Clients</h2>
+              <div class="card-actions">
+                <button class="btn" onclick="printSection('clientsTableWrap')">Print</button>
+              </div>
+            </div>
+
+            <form id="clientForm" class="form-grid">
+              <select name="type"><option>Senior Citizen</option><option>PWD</option></select>
+              <input name="control" placeholder="Control No.">
+              <input name="lname" placeholder="Last name" required>
+              <input name="fname" placeholder="First name" required>
+              <input name="bdate" type="date">
+              <select name="sex"><option>Male</option><option>Female</option></select>
+              <input name="address" placeholder="Address">
+              <input name="contact" placeholder="Contact">
+              <input name="philhealth" placeholder="PhilHealth No.">
+              <input name="guardian" placeholder="Guardian/Caregiver">
+              <textarea name="notes" placeholder="Notes" rows="2"></textarea>
+              <div class="row gap">
+                <button id="clientSave" class="btn ok">Save</button>
+                <button id="clientReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+
+            <div class="controls row gap">
+              <input id="clientSearch" placeholder="Search clients...">
+              <select id="clientSortBy"></select>
+              <select id="clientSortDir"><option value="asc">Asc</option><option value="desc">Desc</option></select>
+              <button id="clientApplySort" class="btn">Apply</button>
+            </div>
+
+            <div id="clientsTableWrap" class="table-wrap">
+              <table id="clientsTable">
+                <thead id="clientsHead"></thead>
+                <tbody id="clientsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="appointments" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Appointments</h2>
+              <div class="card-actions">
+                <button class="btn" onclick="printSection('appointmentsTableWrap')">Print</button>
+              </div>
+            </div>
+
+            <form id="apptForm" class="form-grid">
+              <input name="clientRef" list="clientList" placeholder="Client (Lastname, Firstname [Type])">
+              <input name="date" type="date" required>
+              <input name="service" placeholder="Service">
+              <select name="status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+              <textarea name="notes" rows="2" placeholder="Notes"></textarea>
+              <div class="row gap">
+                <button id="apptSave" class="btn ok">Save</button>
+                <button id="apptReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+
+            <div class="controls row gap">
+              <input id="apptSearch" placeholder="Search appointments...">
+              <select id="apptSortBy"></select>
+              <select id="apptSortDir"><option value="asc">Asc</option><option value="desc">Desc</option></select>
+              <button id="apptApplySort" class="btn">Apply</button>
+            </div>
+
+            <datalist id="clientList"></datalist>
+
+            <div id="appointmentsTableWrap" class="table-wrap">
+              <table id="apptsTable">
+                <thead id="apptsHead"></thead>
+                <tbody id="apptsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section id="services" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Services / Programs</h2>
+              <div class="card-actions">
+                <button class="btn" onclick="printSection('servicesTableWrap')">Print</button>
+              </div>
+            </div>
+
+            <form id="svcForm" class="form-grid">
+              <input name="name" placeholder="Program name" required>
+              <input name="category" placeholder="Category">
+              <input name="target" placeholder="Target group">
+              <input name="frequency" placeholder="Frequency">
+              <textarea name="desc" rows="2" placeholder="Description"></textarea>
+              <div class="row gap">
+                <button id="svcSave" class="btn ok">Save</button>
+                <button id="svcReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+
+            <div class="controls row gap">
+              <input id="svcSearch" placeholder="Search services...">
+              <select id="svcSortBy"></select>
+              <select id="svcSortDir"><option value="asc">Asc</option><option value="desc">Desc</option></select>
+              <button id="svcApplySort" class="btn">Apply</button>
+            </div>
+
+            <div id="servicesTableWrap" class="table-wrap">
+              <table id="servicesTable">
+                <thead id="servicesHead"></thead>
+                <tbody id="servicesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inventory" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Inventory</h2>
+              <div class="card-actions">
+                <button class="btn" onclick="printSection('inventoryTableWrap')">Print</button>
+              </div>
+            </div>
+
+            <form id="invForm" class="form-grid">
+              <input name="name" placeholder="Item name" required>
+              <input name="category" placeholder="Category">
+              <input name="stock" type="number" step="1" value="0">
+              <input name="unit" placeholder="Unit (pcs, tabs...)">
+              <input name="reorder" type="number" step="1" value="0">
+              <input name="expiry" type="date">
+              <div class="row gap">
+                <button id="invSave" class="btn ok">Save</button>
+                <button id="invReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+
+            <div class="controls row gap">
+              <input id="invSearch" placeholder="Search inventory...">
+              <select id="invSortBy"></select>
+              <select id="invSortDir"><option value="asc">Asc</option><option value="desc">Desc</option></select>
+              <button id="invApplySort" class="btn">Apply</button>
+            </div>
+
+            <div id="inventoryTableWrap" class="table-wrap">
+              <table id="invTable">
+                <thead id="invHead"></thead>
+                <tbody id="invBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS -->
+        <section id="users" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h2>Users</h2>
+              <div class="card-actions">
+                <button class="btn" onclick="printSection('usersTableWrap')">Print</button>
+              </div>
+            </div>
+
+            <form id="userForm" class="form-grid">
+              <input name="name" placeholder="Full name" required>
+              <select name="role"><option>Admin</option><option>Staff</option></select>
+              <input name="username" placeholder="Username" required>
+              <input name="password" placeholder="Password" required>
+              <div class="row gap">
+                <button id="userSave" class="btn ok">Save</button>
+                <button id="userReset" type="button" class="btn">Reset</button>
+              </div>
+            </form>
+
+            <div class="controls row gap">
+              <input id="userSearch" placeholder="Search users...">
+              <select id="userSortBy"></select>
+              <select id="userSortDir"><option value="asc">Asc</option><option value="desc">Desc</option></select>
+              <button id="userApplySort" class="btn">Apply</button>
+            </div>
+
+            <div id="usersTableWrap" class="table-wrap">
+              <table id="usersTable">
+                <thead id="usersHead"></thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="tab-content">
+          <div class="card">
+            <h2>Reports</h2>
+            <div class="row gap wrap">
+              <button id="rptCountClients" class="btn">Count by Type</button>
+              <button id="rptApptToday" class="btn">Appointments Today</button>
+              <button id="rptLowStock" class="btn">Low Stock</button>
+              <button id="rptAllClients" class="btn" onclick="printSection('clientsTableWrap')">Print Clients</button>
+            </div>
+            <pre id="reportsArea" class="prose"></pre>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settings" class="tab-content">
+          <div class="card">
+            <h2>Settings</h2>
+            <label>System Title</label>
+            <input id="settingsTitle" placeholder="Change system title">
+            <label>Office / Barangay</label>
+            <input id="settingsOffice" placeholder="e.g., Barangay V Health Office">
+            <div class="row gap">
+              <button id="settingsSave" class="btn ok">Save</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
